@@ -30,6 +30,10 @@ face "productivity terminal" {
   state q = ""
   state pinned = [] persist
   state pinMode = false
+  // O nome no prompt, definido em [nome].
+  state userName = "" persist
+  state naming = false
+  let who = userName == "" ? "user" : userName
   state draft = ""
   // Cronômetro de foco: guarda o horário em que termina.
   state endsAt = 0 persist
@@ -96,7 +100,7 @@ face "productivity terminal" {
   padding: 0
 
   component Prompt(cmd) {
-    Text { spans: [{text: "neo@${host}", color: green, bold: true}, ":", {text: "~", color: blue, bold: true}, "$ ", {text: cmd, color: foreground}]; font: mono; fontSize: 13; maxLines: 1 }
+    Text { spans: [{text: "${who}@${host}", color: green, bold: true}, ":", {text: "~", color: blue, bold: true}, "$ ", {text: cmd, color: foreground}]; font: mono; fontSize: 13; maxLines: 1 }
   }
 
   component Out(line, tint = soft) {
@@ -435,7 +439,18 @@ face "productivity terminal" {
             Prompt { cmd: needle == "" || web != null || sum != null ? "ls ~/apps" : "ls | grep ${needle}" }
           }
           Text { text: pinMode ? "[ok]" : "[fixar]"; font: mono; fontSize: 11; color: pinMode ? matrixGreen : soft; bold: pinMode; padding: [6, 8]; onTap: { haptic(); pinMode = !pinMode } }
+          Text { text: "[nome]"; font: mono; fontSize: 11; color: naming ? matrixGreen : soft; padding: [6, 8]; onTap: { haptic(); naming = !naming } }
           Text { text: "[config]"; font: mono; fontSize: 11; color: soft; padding: [6, 8]; onTap: launcher("settings") }
+        }
+        if naming {
+          Input {
+            fill: width
+            placeholder: "seu nome (enter salva)"
+            color: foreground
+            fontSize: 14
+            clear: true
+            onSubmit: { userName = lower(replace(trim(value), " ", "-")); naming = false }
+          }
         }
         if web != null {
           Out { line: "enter: pesquisar '${web[1]}' no ${lower(web[0]) == "g" ? "google" : "youtube"}"; tint: matrixGreen }
